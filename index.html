@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LockerBox — Smart Campus Digital Locker Management System</title>
+  <link rel="stylesheet" href="./style.css?v=2.0" />
+  <!-- Free CDN libraries for charts and PDF receipts (built-in fallbacks work offline) -->
+  <script src="./vendor/chart.umd.min.js" defer></script>
+  <script src="./vendor/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="stage" id="studentStage">
+    <div class="phone" id="phone">
+      <span class="phone-side-vol" aria-hidden="true"></span>
+      <span class="camera-punch" aria-hidden="true"></span>
+
+      <!-- Android status bar (visual only) -->
+      <div class="status-bar" aria-hidden="true">
+        <span class="status-time" id="statusTime">9:41</span>
+        <span class="status-icons">
+          <svg viewBox="0 0 18 14" width="16" height="13"><path fill="currentColor" d="M1 11h2v2H1zm4-3h2v5H5zm4-3h2v8H9zm4-4h2v12h-2z"/></svg>
+          <svg viewBox="0 0 18 14" width="16" height="13"><path fill="currentColor" d="M9 11.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-4.2-2.1a6 6 0 0 1 8.4 0l-1.4 1.4a4 4 0 0 0-5.6 0L4.8 9.4zm-2.8-2.8a10 10 0 0 1 14 0L12.6 8a6 6 0 0 0-7.2 0L2 6.6z"/></svg>
+          <span class="battery"><span class="battery-level"></span></span>
+        </span>
+      </div>
+
+      <!-- Shared top bar -->
+      <header class="top-bar" id="topBar">
+        <div class="brand">
+          <button type="button" class="icon-btn ghost hidden" id="menuToggleBtn" aria-label="Open admin menu">☰</button>
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 4v12h12V6H6zm6 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0 4v3"/></svg>
+          </div>
+          <div>
+            <div class="brand-title">LockerBox</div>
+            <div class="brand-sub" id="brandSub">Smart Campus Digital Locker</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn ghost" id="themeBtn" title="Toggle dark / light mode" aria-label="Toggle theme">☾</button>
+          <button type="button" class="icon-btn ghost bell-btn" id="bellBtn" title="Notifications" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+            <i class="bell-badge hidden" id="bellBadge">0</i>
+          </button>
+        </div>
+      </header>
+
+      <main class="app-body" id="appBody">
+        <!-- ==================== AUTH (Student + Admin) ==================== -->
+        <section class="screen" id="screen-auth">
+          <div class="auth-hero">
+            <div class="hero-badge">SMART CAMPUS STORAGE</div>
+            <h1>Book a locker in<br /><span>seconds.</span></h1>
+            <p>Secure parcel, bag and sports lockers across campus with a 4-digit PIN, QR pass and simulated payments.</p>
+            <div class="hero-stats">
+              <div><strong id="heroZones">5</strong><span>Zones</span></div>
+              <div><strong id="heroAvailable">0</strong><span>Available</span></div>
+              <div><strong id="heroTotal">50</strong><span>Lockers</span></div>
+            </div>
+          </div>
+
+          <div class="card auth-card">
+            <div class="segmented" role="tablist" id="authRoleTabs">
+              <button type="button" class="seg-btn active" data-role="student" role="tab">Student Login</button>
+              <button type="button" class="seg-btn" data-role="admin" role="tab">Admin Login</button>
+            </div>
+            <div class="segmented auth-subtabs" role="tablist" id="authModeTabs">
+              <button type="button" class="seg-btn active" data-mode="login" role="tab">Sign In</button>
+              <button type="button" class="seg-btn" data-mode="register" role="tab">Register</button>
+              <button type="button" class="seg-btn" data-mode="forgot" role="tab">Forgot Password</button>
+            </div>
+
+            <div class="auth-form" id="authLoginBox">
+              <label class="field"><span id="loginIdLabel">Roll Number</span>
+                <input type="text" id="loginRoll" placeholder="e.g. CS101" autocomplete="username" />
+              </label>
+              <label class="field"><span>Password</span>
+                <div class="input-icon-wrap">
+                  <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" />
+                  <button type="button" class="reveal-btn" data-toggle-pass="loginPass" aria-label="Show password">Show</button>
+                </div>
+              </label>
+              <p class="form-msg" id="loginMsg" role="alert"></p>
+              <button type="button" class="btn btn-primary btn-block" id="loginSubmitBtn">Sign In</button>
+              <button type="button" class="btn btn-demo btn-block" id="quickDemoBtn">Quick Demo Login (CS101)</button>
+            </div>
+
+            <div class="auth-form hidden" id="authRegisterBox">
+              <label class="field"><span>Full Name</span><input type="text" id="regName" placeholder="Your full name" /></label>
+              <label class="field"><span>Roll Number</span><input type="text" id="regRoll" placeholder="e.g. CS111" /></label>
+              <label class="field"><span>Department</span>
+                <select id="regDept"><option value="CSE">CSE</option><option value="ECE">ECE</option><option value="Mechanical">Mechanical</option><option value="Civil">Civil</option><option value="IT">IT</option><option value="Other">Other</option></select>
+              </label>
+              <label class="field"><span>Email</span><input type="email" id="regEmail" placeholder="you@college.edu" /></label>
+              <label class="field"><span>Mobile Number</span><input type="tel" id="regPhone" placeholder="10-digit mobile" /></label>
+              <label class="field"><span>Password</span>
+                <div class="input-icon-wrap"><input type="password" id="regPass" placeholder="Min 4 characters" /><button type="button" class="reveal-btn" data-toggle-pass="regPass">Show</button></div>
+              </label>
+              <label class="field"><span>Confirm Password</span>
+                <div class="input-icon-wrap"><input type="password" id="regConfirm" placeholder="Repeat password" /><button type="button" class="reveal-btn" data-toggle-pass="regConfirm">Show</button></div>
+              </label>
+              <p class="form-msg" id="registerMsg" role="alert"></p>
+              <button type="button" class="btn btn-primary btn-block" id="registerSubmitBtn">Create Student Account</button>
+            </div>
+
+            <div class="auth-form hidden" id="authForgotBox">
+              <p class="sheet-sub">Enter your registered Roll Number. A simulated 6-digit OTP will appear on screen for verification.</p>
+              <label class="field"><span>Roll Number</span><input type="text" id="forgotRoll" placeholder="e.g. CS101" /></label>
+              <button type="button" class="btn btn-outline btn-block" id="sendOtpBtn">Send Simulated OTP</button>
+              <div id="forgotOtpBox" class="hidden">
+                <label class="field"><span>6-Digit OTP</span><input type="text" id="forgotOtp" placeholder="Enter OTP" inputmode="numeric" maxlength="6" /></label>
+                <label class="field"><span>New Password</span><input type="password" id="forgotNewPass" placeholder="Min 4 characters" /></label>
+                <p class="form-msg" id="forgotMsg" role="alert"></p>
+                <button type="button" class="btn btn-primary btn-block" id="resetPassBtn">Reset Password</button>
+              </div>
+            </div>
+
+            <p class="hint" id="authHint">Demo student: <strong>CS101</strong> / <strong>1234</strong></p>
+          </div>
+        </section>
+
+        <!-- ==================== STUDENT SCREENS ==================== -->
+        <section class="screen hidden" id="screen-home">
+          <div class="screen-head">
+            <div class="eyebrow" id="homeGreeting">WELCOME BACK</div>
+            <h2 id="homeTitle">Dashboard</h2>
+            <p id="homeSubtitle">Your campus lockers at a glance.</p>
+          </div>
+          <div class="profile-strip" id="homeProfile"></div>
+          <div class="stat-grid" id="homeStats"></div>
+          <button type="button" class="btn btn-primary btn-block" data-act="go-lockers">Book Locker</button>
+          <div class="section-row"><h3>Upcoming Reservations</h3></div>
+          <div id="homeUpcoming"></div>
+          <div class="section-row"><h3>Recent Booking History</h3></div>
+          <div id="homeRecent"></div>
+          <div class="section-row"><h3>Notifications</h3></div>
+          <div id="homeNotifications"></div>
+        </section>
+
+        <section class="screen hidden" id="screen-zones">
+          <div class="screen-head">
+            <div class="eyebrow">CAMPUS LOCATIONS</div>
+            <h2>Lockers</h2>
+            <p>Choose a campus zone, then pick your locker door.</p>
+          </div>
+          <div class="search-bar"><input type="search" id="wallLockerSearch" placeholder="Search locker number anywhere..." /></div>
+          <div class="summary-strip" id="zoneSummary"></div>
+          <div class="zone-list" id="zoneList"></div>
+        </section>
+
+        <section class="screen hidden" id="screen-wall">
+          <div class="wall-head">
+            <button type="button" class="icon-btn" data-act="back-zones" aria-label="Back to zones">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div><div class="eyebrow">LOCKER WALL</div><h2 id="wallZoneName">Zone</h2></div>
+          </div>
+          <div class="search-bar"><input type="search" id="lockerNumberSearch" placeholder="Search locker by number..." /></div>
+          <div class="legend">
+            <span><i class="dot dot-green"></i> Available</span>
+            <span><i class="dot dot-red"></i> Occupied</span>
+            <span><i class="dot dot-blue"></i> Reserved</span>
+            <span><i class="dot dot-orange"></i> Maintenance</span>
+          </div>
+          <div class="chips" id="sizeChips" role="group" aria-label="Size filter">
+            <button type="button" class="chip active" data-size="All">All</button>
+            <button type="button" class="chip" data-size="Small">Small</button>
+            <button type="button" class="chip" data-size="Medium">Medium</button>
+            <button type="button" class="chip" data-size="Large">Large</button>
+          </div>
+          <div class="chips" id="availChips" role="group" aria-label="Availability filter">
+            <button type="button" class="chip active" data-avail="All">All Status</button>
+            <button type="button" class="chip" data-avail="Available">Available</button>
+            <button type="button" class="chip" data-avail="Occupied">Occupied</button>
+            <button type="button" class="chip" data-avail="Reserved">Reserved</button>
+            <button type="button" class="chip" data-avail="Maintenance">Maintenance</button>
+          </div>
+          <div class="locker-grid" id="lockerGrid"></div>
+          <p class="rate-note" id="rateNote"></p>
+        </section>
+
+        <section class="screen hidden" id="screen-bookings">
+          <div class="screen-head">
+            <div class="eyebrow">YOUR BOOKINGS</div>
+            <h2>My Bookings</h2>
+            <p>Unlock, lock, extend or end your rentals.</p>
+          </div>
+          <div class="segmented tabs-4" id="bookingTabs" role="tablist">
+            <button type="button" class="seg-btn active" data-tab="Active">Active <span class="tab-count" id="cntActive">0</span></button>
+            <button type="button" class="seg-btn" data-tab="Upcoming">Upcoming <span class="tab-count" id="cntUpcoming">0</span></button>
+            <button type="button" class="seg-btn" data-tab="Completed">Completed <span class="tab-count" id="cntCompleted">0</span></button>
+            <button type="button" class="seg-btn" data-tab="Cancelled">Cancelled <span class="tab-count" id="cntCancelled">0</span></button>
+          </div>
+          <div id="bookingList" class="rental-list"></div>
+        </section>
+
+        <section class="screen hidden" id="screen-payments">
+          <div class="screen-head">
+            <div class="eyebrow">SIMULATED PAYMENTS</div>
+            <h2>Payments</h2>
+            <p>Demo transactions only — no real banking details.</p>
+          </div>
+          <div class="stat-grid two" id="paymentSummary"></div>
+          <div class="section-row"><h3>Transaction History</h3></div>
+          <div id="paymentList" class="rental-list"></div>
+        </section>
+
+        <section class="screen hidden" id="screen-profile">
+          <div class="screen-head"><div class="eyebrow">ACCOUNT</div><h2>Profile</h2></div>
+          <div class="profile-card" id="profileCard"></div>
+          <div class="card profile-stats" id="profileStats"></div>
+          <div class="menu-list">
+            <button type="button" class="menu-item" data-act="edit-profile">Edit Profile <span>›</span></button>
+            <button type="button" class="menu-item" data-act="change-password">Change Password <span>›</span></button>
+            <button type="button" class="menu-item" data-act="my-complaints">My Complaints <span>›</span></button>
+            <button type="button" class="menu-item" data-act="help-support">Help &amp; Support <span>›</span></button>
+            <button type="button" class="menu-item" data-act="about-project">About Project <span>›</span></button>
+          </div>
+          <button type="button" class="btn btn-outline btn-block" data-act="logout-confirm">Log Out</button>
+        </section>
+
+        <!-- ==================== ADMIN SCREENS (inside phone) ==================== -->
+        <section class="screen hidden" id="screen-admin">
+          <section id="admin-dashboard"></section>
+          <section class="hidden" id="admin-students"></section>
+          <section class="hidden" id="admin-lockers"></section>
+          <section class="hidden" id="admin-zones"></section>
+          <section class="hidden" id="admin-bookings"></section>
+          <section class="hidden" id="admin-payments"></section>
+          <section class="hidden" id="admin-complaints"></section>
+          <section class="hidden" id="admin-reports"></section>
+          <section class="hidden" id="admin-settings"></section>
+        </section>
+      </main>
+
+      <!-- Student bottom navigation (hidden for admin) -->
+      <nav class="bottom-nav nav-5" id="bottomNav" aria-label="Student navigation">
+        <span class="nav-indicator" aria-hidden="true"></span>
+        <button type="button" class="nav-item active" data-screen="home"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10Zm9-4.3L5 10.7V20h5v-6h4v6h5v-9.3l-7-5Z"/></svg><span>Home</span></button>
+        <button type="button" class="nav-item" data-screen="zones"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span>Lockers</span></button>
+        <button type="button" class="nav-item" data-screen="bookings"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2Z"/></svg><span>My Bookings</span></button>
+        <button type="button" class="nav-item" data-screen="payments"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Zm2 2v2h14V8H5Zm0 4v6h14v-6H5Zm2 2h5v2H7v-2Z"/></svg><span>Payments</span></button>
+        <button type="button" class="nav-item" data-screen="profile"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg><span>Profile</span></button>
+        <span class="gesture-bar" aria-hidden="true"></span>
+      </nav>
+
+      <!-- Admin slide-in sidebar drawer (inside phone) -->
+      <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+      <aside class="admin-drawer" id="adminDrawer" aria-label="Admin menu">
+        <div class="side-brand">
+          <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 4v12h12V6H6zm6 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0 4v3"/></svg></div>
+          <div><div class="brand-title">LockerBox</div><div class="brand-sub">Admin Console</div></div>
+          <button type="button" class="side-close" data-act="close-sidebar" aria-label="Close menu">×</button>
+        </div>
+        <nav class="side-nav" id="adminSideNav">
+          <button type="button" class="side-link active" data-admin="dashboard">Dashboard</button>
+          <button type="button" class="side-link" data-admin="students">Students</button>
+          <button type="button" class="side-link" data-admin="lockers">Manage Lockers</button>
+          <button type="button" class="side-link" data-admin="zones">Campus Zones</button>
+          <button type="button" class="side-link" data-admin="bookings">Bookings</button>
+          <button type="button" class="side-link" data-admin="payments">Payments</button>
+          <button type="button" class="side-link" data-admin="complaints">Complaints <span class="side-badge" id="sideComplaintBadge">0</span></button>
+          <button type="button" class="side-link" data-admin="reports">Reports</button>
+          <button type="button" class="side-link" data-admin="settings">Settings</button>
+          <button type="button" class="side-link danger" data-act="logout-confirm">Logout</button>
+        </nav>
+      </aside>
+
+      <!-- Shared bottom sheet modal, toast and loading overlay -->
+      <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+        <div class="modal-sheet" id="modalSheet"></div>
+      </div>
+      <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+      <div class="loading-overlay hidden" id="loadingOverlay"><div class="spinner"></div><span id="loadingText">Processing...</span></div>
+    </div>
+  </div>
+
+  <script src="./app.js?v=2.0" defer></script>
+</body>
+</html>
