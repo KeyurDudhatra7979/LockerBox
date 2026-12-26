@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LockerBox — Smart Campus Digital Locker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="stage">
+    <div class="phone" id="phone">
+      <!-- Android status bar -->
+      <div class="status-bar" aria-hidden="true">
+        <span class="status-time" id="statusTime">9:41</span>
+        <span class="status-icons">
+          <svg viewBox="0 0 18 14" width="16" height="13"><path fill="currentColor" d="M1 11h2v2H1zm4-3h2v5H5zm4-3h2v8H9zm4-4h2v12h-2z"/></svg>
+          <svg viewBox="0 0 18 14" width="16" height="13"><path fill="currentColor" d="M9 11.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-4.2-2.1a6 6 0 0 1 8.4 0l-1.4 1.4a4 4 0 0 0-5.6 0L4.8 9.4zm-2.8-2.8a10 10 0 0 1 14 0L12.6 8a6 6 0 0 0-7.2 0L2 6.6z"/></svg>
+          <span class="battery"><span class="battery-level"></span></span>
+        </span>
+      </div>
+
+      <!-- App top bar -->
+      <header class="top-bar" id="topBar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 4v12h12V6H6zm6 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0 4v3"/></svg>
+          </div>
+          <div>
+            <div class="brand-title">LockerBox</div>
+            <div class="brand-sub">Smart Campus Digital Locker</div>
+          </div>
+        </div>
+        <button type="button" class="reset-btn" id="resetBtn" title="Reset Demo Data">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          <span>Reset</span>
+        </button>
+      </header>
+
+      <!-- Screens -->
+      <main class="app-body" id="appBody">
+        <!-- 1. Auth screen -->
+        <section class="screen" id="screen-auth">
+          <div class="auth-hero">
+            <div class="hero-badge">CAMPUS SMART STORAGE</div>
+            <h1>Book a locker in<br /><span>seconds.</span></h1>
+            <p>Reserve a parcel, bag or sports locker across campus. Unlock anytime with your 4-digit PIN.</p>
+            <div class="hero-stats">
+              <div><strong id="heroZones">3</strong><span>Zones</span></div>
+              <div><strong id="heroAvailable">0</strong><span>Available</span></div>
+              <div><strong>24</strong><span>Lockers</span></div>
+            </div>
+          </div>
+
+          <div class="card auth-card">
+            <div class="segmented" role="tablist">
+              <button type="button" class="seg-btn active" id="tabLogin" role="tab" aria-selected="true">Login</button>
+              <button type="button" class="seg-btn" id="tabRegister" role="tab" aria-selected="false">Register</button>
+            </div>
+
+            <div id="loginForm" class="auth-form">
+              <label class="field">
+                <span>Roll No</span>
+                <input type="text" id="loginRoll" placeholder="e.g. CS101" autocomplete="username" />
+              </label>
+              <label class="field">
+                <span>Password</span>
+                <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" />
+              </label>
+              <p class="form-msg" id="loginMsg" role="alert"></p>
+              <button type="button" id="loginSubmitBtn" class="btn btn-primary btn-block">Sign In</button>
+            </div>
+
+            <div id="registerForm" class="auth-form hidden">
+              <label class="field">
+                <span>Full Name</span>
+                <input type="text" id="regName" placeholder="Your name" />
+              </label>
+              <label class="field">
+                <span>Roll No</span>
+                <input type="text" id="regRoll" placeholder="e.g. CS102" />
+              </label>
+              <label class="field">
+                <span>Phone</span>
+                <input type="tel" id="regPhone" placeholder="10-digit mobile" />
+              </label>
+              <label class="field">
+                <span>Password</span>
+                <input type="password" id="regPass" placeholder="At least 4 characters" />
+              </label>
+              <p class="form-msg" id="registerMsg" role="alert"></p>
+              <button type="button" id="registerSubmitBtn" class="btn btn-primary btn-block">Create Account</button>
+            </div>
+
+            <button type="button" class="btn btn-demo btn-block" id="quickDemoBtn">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7zm-2 17h4v2h-4v-2z"/></svg>
+              Quick Demo Login (CS101)
+            </button>
+            <p class="hint">Demo credentials: <strong>CS101</strong> / <strong>1234</strong></p>
+          </div>
+        </section>
+
+        <!-- 2. Zone dashboard -->
+        <section class="screen hidden" id="screen-zones">
+          <div class="screen-head">
+            <div class="eyebrow" id="zoneGreeting">WELCOME BACK</div>
+            <h2>Campus Zones</h2>
+            <p>Pick a zone to see its live locker wall.</p>
+          </div>
+          <div class="summary-strip" id="zoneSummary"></div>
+          <div class="zone-list" id="zoneList"></div>
+        </section>
+
+        <!-- 3. Locker wall -->
+        <section class="screen hidden" id="screen-wall">
+          <div class="wall-head">
+            <button type="button" class="icon-btn" id="wallBackBtn" aria-label="Back to zones">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            </button>
+            <div>
+              <div class="eyebrow">LOCKER WALL</div>
+              <h2 id="wallZoneName">Zone</h2>
+            </div>
+          </div>
+
+          <div class="legend">
+            <span><i class="dot dot-green"></i> Available</span>
+            <span><i class="dot dot-red"></i> Occupied</span>
+            <span class="legend-count" id="wallCount"></span>
+          </div>
+
+          <div class="chips" id="sizeChips" role="group" aria-label="Filter by size">
+            <button type="button" class="chip active" data-size="All">All</button>
+            <button type="button" class="chip" data-size="Small">Small</button>
+            <button type="button" class="chip" data-size="Medium">Medium</button>
+            <button type="button" class="chip" data-size="Large">Large</button>
+          </div>
+
+          <div class="locker-grid" id="lockerGrid"></div>
+          <p class="rate-note">Rates: Small ₹10/hr · Medium ₹20/hr · Large ₹30/hr (minimum 1 hour)</p>
+        </section>
+
+        <!-- 4. My Lockers -->
+        <section class="screen hidden" id="screen-my">
+          <div class="screen-head">
+            <div class="eyebrow">YOUR RENTALS</div>
+            <h2>My Lockers</h2>
+            <p>Track active rentals and past bookings.</p>
+          </div>
+          <div class="segmented my-tabs" role="tablist">
+            <button type="button" class="seg-btn active" id="tabActive" role="tab" aria-selected="true">Active Rentals <span class="tab-count" id="activeCount">0</span></button>
+            <button type="button" class="seg-btn" id="tabHistory" role="tab" aria-selected="false">Rental History <span class="tab-count" id="historyCount">0</span></button>
+          </div>
+          <div id="activeList" class="rental-list"></div>
+          <div id="historyList" class="rental-list hidden"></div>
+        </section>
+
+        <!-- 5. Profile -->
+        <section class="screen hidden" id="screen-profile">
+          <div class="screen-head">
+            <div class="eyebrow">ACCOUNT</div>
+            <h2>Profile</h2>
+          </div>
+          <div class="profile-card" id="profileCard"></div>
+          <div class="card profile-stats" id="profileStats"></div>
+          <button type="button" class="btn btn-outline btn-block" id="logoutBtn">Log Out</button>
+          <button type="button" class="btn btn-subtle btn-block" id="profileResetBtn">Reset Demo Data</button>
+        </section>
+      </main>
+
+      <!-- Bottom navigation -->
+      <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation">
+        <button type="button" class="nav-item active" data-screen="zones">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+          <span>Zones</span>
+        </button>
+        <button type="button" class="nav-item" data-screen="my">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg>
+          <span>My Lockers</span>
+        </button>
+        <button type="button" class="nav-item" data-screen="profile">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5z"/></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <!-- Modal layer (inside phone frame) -->
+      <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+        <div class="modal-sheet" id="modalSheet"></div>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
